@@ -46,7 +46,8 @@
   cover.id = 'cover'; cover.append(el('h2', '', '먼더 매거진'), line, el('p', 'muted', '처음 한 번은 30초쯤 걸립니다'));
   const bar = el('div', '', '직원들이 일하는 중입니다. 화면을 켜 두세요'); bar.id = 'working'; bar.hidden = true;
   const gear = btn('설정', '', () => settings()); gear.id = 'gear';
-  document.body.append(cover); $('app').prepend(bar); $('disc').before(gear);
+  document.body.append(cover); $('app').prepend(bar);
+  if (demo) { const a = el('a', '', '시험판입니다. 무엇을 골라도 같은 울 코트 견본이 나옵니다. 내 주제로 만들려면 여기를 누르세요'); a.id = 'demo'; a.href = './'; $('app').prepend(a); } $('disc').before(gear);
 
   worker.onerror = e => { line.textContent = '열지 못했습니다. 새로고침해 주세요. ' + (e.message || ''); };
   worker.onmessage = ({ data: m }) => {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-v="413a26c8d48a" lang="ko">
+<html data-v="3cfb7faabed5" lang="ko">
 <head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <title>먼더 매거진</title>
@@ -124,6 +124,7 @@ label{display:block;font-size:14px;color:var(--soft);margin-bottom:8px}
 <style>
 #cover{position:fixed;inset:0;z-index:99;background:#f7f6f2;color:#1b1a18;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
 #working{margin:0 10px 6px;background:#ffd34f;color:#141a2b;border-radius:10px;padding:5px 12px;font-size:13px;font-weight:600;text-align:center}
+#demo{display:block;margin:0 10px 6px;background:#ff9a3d;color:#141a2b;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600;text-align:center}
 #gear{margin-left:auto;padding:6px 12px;font-size:14px;white-space:nowrap}
 #sheet label{display:block;margin-top:14px;font-weight:600}#sheet input:not([hidden]){width:100%;font-size:16px;min-height:48px}
 </style></head>
@@ -608,5 +609,5 @@ $('scene').value='meet';$('scene').onchange=()=>{const k=$('scene').value;go(k);
 $('reset').onclick=()=>{D=sample('meet');$('scene').value='meet';act=null;render();say('처음 상태로 돌렸습니다')};
 (async()=>{if(!window.SAMPLE_ONLY&&/^http/.test(location.protocol)){await pull(true);if(!lastJson)D={};setInterval(()=>{if(!document.hidden)pull()},3000)}render()})();
 </script>
-<script src="./site.js?v=413a26c8d48a"></script></body>
+<script src="./site.js?v=3cfb7faabed5"></script></body>
 </html>
