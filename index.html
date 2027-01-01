@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-v="3cfb7faabed5" lang="ko">
+<html data-v="02e7584a5bf9" lang="ko">
 <head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <title>먼더 매거진</title>
@@ -124,7 +124,6 @@ label{display:block;font-size:14px;color:var(--soft);margin-bottom:8px}
 <style>
 #cover{position:fixed;inset:0;z-index:99;background:#f7f6f2;color:#1b1a18;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
 #working{margin:0 10px 6px;background:#ffd34f;color:#141a2b;border-radius:10px;padding:5px 12px;font-size:13px;font-weight:600;text-align:center}
-#demo{display:block;margin:0 10px 6px;background:#ff9a3d;color:#141a2b;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600;text-align:center}
 #gear{margin-left:auto;padding:6px 12px;font-size:14px;white-space:nowrap}
 #sheet label{display:block;margin-top:14px;font-weight:600}#sheet input:not([hidden]){width:100%;font-size:16px;min-height:48px}
 </style></head>
@@ -256,6 +255,7 @@ function go(scene){const o=D;D=sample(scene);for(const k of['penalty','retro','a
 function fake(b){
  if(b.kind==='start')go('meet');
  else if(b.kind==='resume')D.state.error='';
+ else if(b.kind==='topic'&&b.choice==='more'){}
  else if(b.kind==='topic'){const t=b.note||D.agenda.topic_candidates[b.no].title;go('work');D.agenda.decision={title:t,note:b.note||''}}
  else if(b.kind==='escalation'){if(b.choice==='stop'){D.state.global_status='CANCELLED';D.state.escalations.forEach(e=>e.decision='stop')}else go(b.choice==='direct'?'work':'final')}
  else if(b.kind==='final'){if(b.choice==='back')go('final');else if(b.choice==='revise')go('work');else{D.final.decision={choice:b.choice,note:b.note||'',at:''};D.state.global_status=b.choice==='approve'?'DONE':'CANCELLED'}}
@@ -307,8 +307,9 @@ function meeting(){
  if(pickTopic()){
   P.append(el('h2','','주제를 골라 주세요'));
   const done=()=>{tab='office';say('주제를 정했습니다')};
-  A(g.topic_candidates).forEach((x,i)=>P.append(el('div','card',null,el('h3','',x.title),el('div','',x.why_now||''),el('div','sub',x.target_mood||''),btn('이 주제로 진행','pri',()=>decide({kind:'topic',no:i},done)))));
-  P.append(own(done))}
+  A(g.topic_candidates).forEach((x,i)=>P.append(el('div','card',null,el('h3','',x.title),el('div','',x.why_now||''),el('div','sub',[{A:'가성비 .zip',B:'금지·독설',C:'상황·감성'}[x.formula],x.target_mood].filter(Boolean).join(' · ')),btn('이 주제로 진행','pri',()=>decide({kind:'topic',no:i},done)))));
+  const more=btn('다른 주제 3개 새로 받기','',()=>decide({kind:'topic',choice:'more'},()=>say('새 주제를 찾고 있습니다')));more.style.cssText='width:100%;margin-bottom:8px';
+  P.append(more,own(done))}
  else if(stage()==='MEETING'&&D.state?.error&&!t)P.append(el('div','warn',D.state.error),own(()=>{tab='office'}));
  if(A(g.retro_notes).length)P.append(el('h2','','지난주 회고에서 온 안건'),el('ul','',null,...g.retro_notes.map(x=>el('li','',x))));
  const l=A(D.state?.log).slice().reverse();if(l.length)P.append(el('h2','','오늘 기록'),...l.slice(0,30).map(x=>el('div','card',null,el('b','',(NAME[x.who]||x.who)+' '),el('span','sub',x.at||''),el('div','',x.msg))));
@@ -609,5 +610,5 @@ $('scene').value='meet';$('scene').onchange=()=>{const k=$('scene').value;go(k);
 $('reset').onclick=()=>{D=sample('meet');$('scene').value='meet';act=null;render();say('처음 상태로 돌렸습니다')};
 (async()=>{if(!window.SAMPLE_ONLY&&/^http/.test(location.protocol)){await pull(true);if(!lastJson)D={};setInterval(()=>{if(!document.hidden)pull()},3000)}render()})();
 </script>
-<script src="./site.js?v=3cfb7faabed5"></script></body>
+<script src="./site.js?v=02e7584a5bf9"></script></body>
 </html>

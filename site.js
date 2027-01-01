@@ -1,6 +1,7 @@
 // 사이트에서만 쓰는 부분: 서버 대신 이 기기의 파이썬 일꾼에게 요청을 보내고, 기록을 이 기기에 저장한다.
 (() => {
-  const demo = new URLSearchParams(location.search).has('demo'), V = document.documentElement.dataset.v;
+  const q = new URLSearchParams(location.search), demo = q.has('selftest'), V = document.documentElement.dataset.v;
+  if (q.has('demo')) return location.replace('./');   // 예전 시험판 주소. 견본 글이 진짜로 보여 없앴다
   const KEYS = [['MAGAZINE_API_KEY', '매거진용 Claude 키 (필수)', 'sk-ant-'], ['GEMINI_API_KEY', '제미나이 키 (선택, AI 사진)', '']];
   const CAPS = [['MAGAZINE_BUDGET_USD', '한 호의 글 비용 상한 ($)', '1'], ['MAGAZINE_IMAGE_BUDGET_USD', '한 호의 사진 비용 상한 ($)', '0.5']];
   const env = (() => { try { return JSON.parse(localStorage.getItem('munder-env')) || {}; } catch { return {}; } })();
@@ -46,8 +47,7 @@
   cover.id = 'cover'; cover.append(el('h2', '', '먼더 매거진'), line, el('p', 'muted', '처음 한 번은 30초쯤 걸립니다'));
   const bar = el('div', '', '직원들이 일하는 중입니다. 화면을 켜 두세요'); bar.id = 'working'; bar.hidden = true;
   const gear = btn('설정', '', () => settings()); gear.id = 'gear';
-  document.body.append(cover); $('app').prepend(bar);
-  if (demo) { const a = el('a', '', '시험판입니다. 무엇을 골라도 같은 울 코트 견본이 나옵니다. 내 주제로 만들려면 여기를 누르세요'); a.id = 'demo'; a.href = './'; $('app').prepend(a); } $('disc').before(gear);
+  document.body.append(cover); $('app').prepend(bar); $('disc').before(gear);
 
   worker.onerror = e => { line.textContent = '열지 못했습니다. 새로고침해 주세요. ' + (e.message || ''); };
   worker.onmessage = ({ data: m }) => {
