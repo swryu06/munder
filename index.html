@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-v="44b611bb1715" lang="ko">
+<html data-v="86f2ae911e1d" lang="ko">
 <head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <title>먼더 매거진</title>
@@ -269,7 +269,7 @@ function copy(t,label){let ok=false;const x=el('textarea');x.value=t;x.readOnly=
  if(ok)say(label+' 복사했습니다');
  else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>say(label+' 복사했습니다'),()=>manual(t));else manual(t)}
 function manual(t){const x=el('textarea');x.value=t;x.rows=10;x.readOnly=true;sheet('길게 눌러 복사',el('p','muted','이 브라우저가 자동 복사를 막았습니다.'),x);x.select()}
-const TXT={ig:c=>[c.caption_full||c.caption,A(c.hashtags).slice(0,5).join(' ')].filter(Boolean).join('\n\n'),th:c=>c.threads_copy||'',cd:c=>A(c.slides).map(x=>`${x.slide_no}장 ${x.title}\n${x.body}`).join('\n\n')};
+const TXT={ig:c=>[c.caption_full||c.caption,A(c.hashtags).slice(0,5).join(' ')].filter(Boolean).join('\n\n'),th:c=>c.threads_copy||'',cd:c=>A(c.slides).map(x=>`${x.slide_no}장 ${x.title}\n${x.body}${x.note?'\n'+x.note:''}`).join('\n\n')};
 
 // ---------- 시트 ----------
 let back=null;
@@ -349,7 +349,7 @@ function slideText(c,x){return[x.caption_full||x.caption,x.slide_no===1?A(c.hash
 function slideSheet(c){
  sheet('사진별 글 복사',el('p','muted','인스타에서 카드 7장을 고르고 문구 쓰는 화면에서 여러 캡션(Multiple captions)을 켠 뒤, 한 장씩 붙여넣으세요. 그 메뉴가 없으면 인스타 복사로 글 하나만 쓰면 됩니다.'),
   ...A(c.slides).map(x=>{const b=btn(`${x.slide_no}장 글 복사`,'pri',()=>{copy(slideText(c,x),`${x.slide_no}장 글을`);b.textContent=`${x.slide_no}장 글 복사함`;b.className=''});b.style.cssText='width:100%;margin-top:8px';return el('div','card',null,el('h3','',`${x.slide_no}장 ${x.title}`),el('div','',slideText(c,x)),b)}))}
-function prodCard(x){const q=v=>v||'확인 필요',c=el('div','ct',null,el('b','',`${x.look_id} ${x.category||''}`),[`${x.brand} ${x.product_name}${x.name_checked?'':' (상품명 확인 필요)'}`,`가격: ${x.price_krw?x.price_krw.toLocaleString('ko-KR')+'원':'확인 필요'}`,`소재: ${q(x.fabric)}`,`핏: ${q(x.fit)}`,`실측: ${q(x.size_tip)}`,`확인한 날: ${x.checked_at}`].join('\n'));
+function prodCard(x){const q=v=>v||'확인 필요',c=el('div','ct',null,el('b','',`${x.look_id} ${x.category||''}`),[`${x.brand} ${x.product_name}${x.used===false?' (글에 안 씀)':''}`,`가격: ${x.price_krw?x.price_krw.toLocaleString('ko-KR')+'원':'확인 필요'}`,`소재: ${q(x.fabric)}`,`핏: ${q(x.fit)}`,`실측: ${q(x.size_tip)}`,`확인한 날: ${x.checked_at}`].join('\n'));
  if(/^https?:\/\//i.test(x.url||'')){const a=el('a','','상품 페이지 열기');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.style.cssText='display:block;padding:12px 0';c.append(a)}return c}
 function approve(){
  const P=el('div','pg'),B=[],f=D.final||{},e=openEsc()[0],s=f.summary_3lines;let three=false;
@@ -365,7 +365,7 @@ function approve(){
   B.push(btn('수정 내용 적기','pri w',()=>noteSheet('수정 요청','무엇을 어떻게 고칠지 적어 주세요','수정 요청 보내기',n=>decide({kind:'final',choice:'revise',rev:f.rev,note:n},()=>say('수정을 요청했습니다')))),back('수정 취소'));
  }else if(s&&f.copy_bundle){
   if(A(f.blocked).length)P.append(el('div','warn red','⛔ 상품 정보가 맞지 않아 승인할 수 없습니다\n'+f.blocked.join('\n')+'\n수정 요청을 눌러 주세요.'));
-  if(A(f.alerts).length)P.append(el('div','warn red',f.alerts.map(x=>'🔴 '+x).join('\n')+'\n확인 못 한 값은 카드와 글에서 뺐습니다.'));
+  if(A(f.alerts).length)P.append(el('div','warn red',f.alerts.map(x=>'🔴 '+x).join('\n')+'\n확인 못 한 것은 카드와 글에서 뺐습니다.'+(finalOpen()&&!A(f.blocked).length?' 이대로 승인해도 됩니다.':'')));
   P.append(el('div','s3',null,...[['주제',s.topic],['핵심 아이템',s.core_items],['예상 반응',s.expected_point]].map(x=>el('div','',null,el('span','',x[0]),el('b','',x[1]||'')))));
   P.append(...gallery());
   if(f.copy_bundle.pinned_comment){const b=btn('고정 댓글 복사','pri',()=>copy(f.copy_bundle.pinned_comment,'고정 댓글을'));b.style.cssText='width:100%;margin:10px 0 0';P.append(b)}
@@ -627,5 +627,5 @@ $('scene').value='meet';$('scene').onchange=()=>{const k=$('scene').value;go(k);
 $('reset').onclick=()=>{D=sample('meet');$('scene').value='meet';act=null;render();say('처음 상태로 돌렸습니다')};
 (async()=>{if(!window.SAMPLE_ONLY&&/^http/.test(location.protocol)){await pull(true);if(!lastJson)D={};setInterval(()=>{if(!document.hidden)pull()},3000)}render()})();
 </script>
-<script src="./site.js?v=44b611bb1715"></script></body>
+<script src="./site.js?v=86f2ae911e1d"></script></body>
 </html>
