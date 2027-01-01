@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-v="02e7584a5bf9" lang="ko">
+<html data-v="5a043c949056" lang="ko">
 <head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <title>먼더 매거진</title>
@@ -268,7 +268,7 @@ function copy(t,label){let ok=false;const x=el('textarea');x.value=t;x.readOnly=
  if(ok)say(label+' 복사했습니다');
  else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>say(label+' 복사했습니다'),()=>manual(t));else manual(t)}
 function manual(t){const x=el('textarea');x.value=t;x.rows=10;x.readOnly=true;sheet('길게 눌러 복사',el('p','muted','이 브라우저가 자동 복사를 막았습니다.'),x);x.select()}
-const TXT={ig:c=>[c.caption,A(c.hashtags).join(' ')].filter(Boolean).join('\n\n'),th:c=>c.threads_copy||'',cd:c=>A(c.slides).map(x=>`${x.slide_no}장 ${x.title}\n${x.body}`).join('\n\n')};
+const TXT={ig:c=>[c.caption,A(c.hashtags).slice(0,5).join(' ')].filter(Boolean).join('\n\n'),th:c=>c.threads_copy||'',cd:c=>A(c.slides).map(x=>`${x.slide_no}장 ${x.title}\n${x.body}`).join('\n\n')};
 
 // ---------- 시트 ----------
 let back=null;
@@ -316,7 +316,7 @@ function meeting(){
  return P}
 
 // ---------- 결재 ----------
-function cardsView(c){return[...A(c.slides).map(x=>el('div','ct',null,el('b','',`${x.slide_no}장 ${x.title}`),x.body||'')),el('div','ct',null,el('b','','인스타 캡션'),c.caption||''),el('div','ct',null,el('b','','스레드'),c.threads_copy||''),...(A(c.hashtags).length?[el('div','ct',c.hashtags.join(' '))]:[])]}
+function cardsView(c){return[...A(c.slides).map(x=>el('div','ct',null,el('b','',`${x.slide_no}장 ${x.title}`),[x.body,x.caption&&'사진 글: '+x.caption].filter(Boolean).join('\n\n'))),el('div','ct',null,el('b','','인스타 캡션 (하나로 쓸 때)'),c.caption||''),el('div','ct',null,el('b','','스레드'),c.threads_copy||''),...(A(c.hashtags).length?[el('div','ct',c.hashtags.join(' '))]:[])]}
 function fold(t,...k){return el('details','',null,el('summary','',t),el('div','',null,...k))}
 const pics={v:'',key:'',urls:[],state:'',left:0};
 async function loadCards(){   // 접속 토큰을 주소에 넣지 않으려고 받아서 그림으로 바꾼다
@@ -343,6 +343,11 @@ function savePics(urls){   // 누른 순간에 바로 공유 창을 열어야 �
  const files=urls.map((u,i)=>new File([Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0))],`munder-${D.state.date}-${i+1}.jpg`,{type:'image/jpeg'}));
  if(navigator.canShare&&navigator.canShare({files}))return navigator.share({files}).catch(e=>{if(e.name!=='AbortError')say('저장 창을 열지 못했습니다. 카드를 길게 눌러 저장해 주세요')});
  files.forEach((f,i)=>setTimeout(()=>{const a=el('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)},i*300))}
+// 인스타 '여러 캡션'에 한 장씩 붙여넣을 글. 해시태그는 첫 장에만 붙인다
+function slideText(c,x){return[x.caption,x.slide_no===1?A(c.hashtags).slice(0,5).join(' '):''].filter(Boolean).join('\n\n')}
+function slideSheet(c){
+ sheet('사진별 글 복사',el('p','muted','인스타에서 카드 7장을 고르고 문구 쓰는 화면에서 여러 캡션(Multiple captions)을 켠 뒤, 한 장씩 붙여넣으세요. 그 메뉴가 없으면 인스타 복사로 글 하나만 쓰면 됩니다.'),
+  ...A(c.slides).map(x=>{const b=btn(`${x.slide_no}장 글 복사`,'pri',()=>{copy(slideText(c,x),`${x.slide_no}장 글을`);b.textContent=`${x.slide_no}장 글 복사함`;b.className=''});b.style.cssText='width:100%;margin-top:8px';return el('div','card',null,el('h3','',`${x.slide_no}장 ${x.title}`),el('div','',slideText(c,x)),b)}))}
 function approve(){
  const P=el('div','pg'),B=[],f=D.final||{},e=openEsc()[0],s=f.summary_3lines;let three=false;
  const back=t=>btn(t,'',()=>decide({kind:'final',choice:'back',rev:f.rev},()=>say('고치기 전 글로 돌아왔습니다')));
@@ -358,6 +363,7 @@ function approve(){
  }else if(s&&f.copy_bundle){
   P.append(el('div','s3',null,...[['주제',s.topic],['핵심 아이템',s.core_items],['예상 반응',s.expected_point]].map(x=>el('div','',null,el('span','',x[0]),el('b','',x[1]||'')))));
   P.append(...gallery());
+  if(A(f.copy_bundle.slides).some(x=>x.caption)){const b=btn('사진별 글 복사','pri',()=>slideSheet(f.copy_bundle));b.style.cssText='width:100%;margin:10px 0';P.append(b)}
   if(A(f.warnings).length)P.append(el('div','warn',f.warnings.join('\n')));
   const folds=[fold('카드 글과 채널 글 보기',...cardsView(f.copy_bundle))],k=D.marketing||{};if(k.best_upload_time||k.cta_suggestion||A(k.hooks).length||A(k.seo_keywords).length)folds.push(fold('마케팅 제안 보기',...[['후킹 3안',A(k.hooks).map((h,i)=>`${i+1}. (${h.format}) ${h.text}`).join('\n')],['SEO 해시태그',A(k.seo_hashtags).join(' ')],['확인할 점',A(k.notes).join('\n')],['올릴 시간',k.best_upload_time],['행동 유도 문구',k.cta_suggestion],['검색어',A(k.seo_keywords).join(', ')]].filter(x=>x[1]).map(x=>el('div','ct',null,el('b','',x[0]),x[1]))));
   if(finalOpen()){
@@ -615,5 +621,5 @@ $('scene').value='meet';$('scene').onchange=()=>{const k=$('scene').value;go(k);
 $('reset').onclick=()=>{D=sample('meet');$('scene').value='meet';act=null;render();say('처음 상태로 돌렸습니다')};
 (async()=>{if(!window.SAMPLE_ONLY&&/^http/.test(location.protocol)){await pull(true);if(!lastJson)D={};setInterval(()=>{if(!document.hidden)pull()},3000)}render()})();
 </script>
-<script src="./site.js?v=02e7584a5bf9"></script></body>
+<script src="./site.js?v=5a043c949056"></script></body>
 </html>
